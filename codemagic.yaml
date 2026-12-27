@@ -1,23 +1,105 @@
+
 workflows:
   ipa:
     name: Build IPA
     instance_type: mac_mini_m2
+
     environment:
       node: 22
       xcode: latest
+
     scripts:
       - |
         set -e
-        mkdir app && cp -R game app/www && cd app
+
+        # Prepare project
+        mkdir -p app
+        cp -R game app/www
+        cd app
+
+        # Install Capacitor
         npm init -y
         npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8
+
+        # Initialize iOS app
         npx cap init "Tekhyat by Abdo" com.f1xer.tekhyat --web-dir www
         npx cap add ios
-        cp ../icon.png "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
+
+        # Generate all required iOS app icon sizes
+        ICONSET="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+        rm -rf "$ICONSET"
+        mkdir -p "$ICONSET"
+
+        # iPhone icons
+        sips -z 40 40 ../icon.png --out "$ICONSET/icon-20@2x.png"
+        sips -z 60 60 ../icon.png --out "$ICONSET/icon-20@3x.png"
+        sips -z 58 58 ../icon.png --out "$ICONSET/icon-29@2x.png"
+        sips -z 87 87 ../icon.png --out "$ICONSET/icon-29@3x.png"
+        sips -z 80 80 ../icon.png --out "$ICONSET/icon-40@2x.png"
+        sips -z 120 120 ../icon.png --out "$ICONSET/icon-40@3x.png"
+        sips -z 120 120 ../icon.png --out "$ICONSET/icon-60@2x.png"
+        sips -z 180 180 ../icon.png --out "$ICONSET/icon-60@3x.png"
+
+        # iPad icons
+        sips -z 20 20 ../icon.png --out "$ICONSET/icon-ipad-20.png"
+        sips -z 40 40 ../icon.png --out "$ICONSET/icon-ipad-20@2x.png"
+        sips -z 29 29 ../icon.png --out "$ICONSET/icon-ipad-29.png"
+        sips -z 58 58 ../icon.png --out "$ICONSET/icon-ipad-29@2x.png"
+        sips -z 40 40 ../icon.png --out "$ICONSET/icon-ipad-40.png"
+        sips -z 80 80 ../icon.png --out "$ICONSET/icon-ipad-40@2x.png"
+        sips -z 76 76 ../icon.png --out "$ICONSET/icon-ipad-76.png"
+        sips -z 152 152 ../icon.png --out "$ICONSET/icon-ipad-76@2x.png"
+        sips -z 167 167 ../icon.png --out "$ICONSET/icon-ipad-83.5@2x.png"
+
+        # App Store icon
+        cp ../icon.png "$ICONSET/icon-1024.png"
+
+        # Asset catalog configuration
+        cat > "$ICONSET/Contents.json" <<'EOF'
+        {
+          "images": [
+            {"filename":"icon-20@2x.png","idiom":"iphone","scale":"2x","size":"20x20"},
+            {"filename":"icon-20@3x.png","idiom":"iphone","scale":"3x","size":"20x20"},
+            {"filename":"icon-29@2x.png","idiom":"iphone","scale":"2x","size":"29x29"},
+            {"filename":"icon-29@3x.png","idiom":"iphone","scale":"3x","size":"29x29"},
+            {"filename":"icon-40@2x.png","idiom":"iphone","scale":"2x","size":"40x40"},
+            {"filename":"icon-40@3x.png","idiom":"iphone","scale":"3x","size":"40x40"},
+            {"filename":"icon-60@2x.png","idiom":"iphone","scale":"2x","size":"60x60"},
+            {"filename":"icon-60@3x.png","idiom":"iphone","scale":"3x","size":"60x60"},
+            {"filename":"icon-ipad-20.png","idiom":"ipad","scale":"1x","size":"20x20"},
+            {"filename":"icon-ipad-20@2x.png","idiom":"ipad","scale":"2x","size":"20x20"},
+            {"filename":"icon-ipad-29.png","idiom":"ipad","scale":"1x","size":"29x29"},
+            {"filename":"icon-ipad-29@2x.png","idiom":"ipad","scale":"2x","size":"29x29"},
+            {"filename":"icon-ipad-40.png","idiom":"ipad","scale":"1x","size":"40x40"},
+            {"filename":"icon-ipad-40@2x.png","idiom":"ipad","scale":"2x","size":"40x40"},
+            {"filename":"icon-ipad-76.png","idiom":"ipad","scale":"1x","size":"76x76"},
+            {"filename":"icon-ipad-76@2x.png","idiom":"ipad","scale":"2x","size":"76x76"},
+            {"filename":"icon-ipad-83.5@2x.png","idiom":"ipad","scale":"2x","size":"83.5x83.5"},
+            {"filename":"icon-1024.png","idiom":"ios-marketing","scale":"1x","size":"1024x1024"}
+          ],
+          "info": {
+            "author": "xcode",
+            "version": 1
+          }
+        }
+        EOF
+
+        # Set app display name
         /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Tekhyat by Abdo" ios/App/App/Info.plist
-        xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-        mkdir Payload
+
+        # Build iOS app
+        xcodebuild \
+          -project ios/App/App.xcodeproj \
+          -scheme App \
+          -configuration Release \
+          -sdk iphoneos \
+          -derivedDataPath build \
+          CODE_SIGNING_ALLOWED=NO
+
+        # Package IPA
+        mkdir -p Payload
         cp -R build/Build/Products/Release-iphoneos/App.app Payload/
         zip -qr ../Tekhyat.ipa Payload
+
     artifacts:
       - Tekhyat.ipa
