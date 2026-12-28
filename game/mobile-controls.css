@@ -1,0 +1,200 @@
+#touch .mobile-hazard,
+#touch .mobile-steering-arrow {
+  position: absolute;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff55;
+  color: #f6efe2;
+  background: #10181fdd;
+  box-shadow: 0 2px 8px #0008;
+  font: 700 14px Cairo, sans-serif;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#touch .mobile-hazard {
+  grid-template-rows: 1fr auto;
+}
+
+#touch .mobile-hazard {
+  right: max(22px, env(safe-area-inset-right));
+  bottom: calc(min(20vh, 70px) + 88px);
+  width: 62px;
+  height: 54px;
+  border-radius: 15px;
+}
+
+#touch .mobile-hazard span {
+  font-size: 21px;
+  line-height: 22px;
+}
+
+#touch .mobile-hazard small {
+  font-size: 10px;
+}
+
+#touch .mobile-hazard.in,
+#touch .mobile-hazard.on,
+#touch .mobile-steering-arrow.in {
+  color: #17130a;
+  background: #e9b44c;
+}
+
+#touch.steering-arrows .steer {
+  display: none;
+}
+
+#touch .mobile-steering-arrows {
+  display: none;
+  position: absolute;
+  z-index: 12;
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 20px));
+  left: clamp(20px, 5vw, 44px);
+  gap: 14px;
+  pointer-events: auto;
+}
+
+#touch.steering-arrows .mobile-steering-arrows {
+  display: flex;
+}
+
+#touch .mobile-steering-arrow {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(58px, 15vw, 72px);
+  height: clamp(58px, 15vw, 72px);
+  border-radius: 18px;
+  font-size: 30px;
+}
+
+#ui.phone[data-mobile-ui-scale="compact"] {
+  --mobile-ui-scale: .88;
+}
+
+#ui.phone[data-mobile-ui-scale="normal"] {
+  --mobile-ui-scale: 1;
+}
+
+#ui.phone[data-mobile-ui-scale="large"] {
+  --mobile-ui-scale: 1.12;
+}
+
+#ui.phone .tl,
+#ui.phone .combo,
+#ui.phone .mini,
+#ui.phone .purse,
+#ui.phone .cousin,
+#ui.phone .dial,
+#ui.phone .limit,
+#ui.phone .tr,
+#touch .ped,
+#touch .rnd,
+#touch .mobile-hazard,
+#touch .mobile-steering-arrows {
+  zoom: var(--mobile-ui-scale, 1);
+}
+
+#ui.phone .tl .score {
+  font-size: 26px !important;
+  line-height: 1.1;
+}
+
+#ui.phone .tl small {
+  font-size: 12px;
+}
+
+#ui.phone .mini canvas {
+  width: clamp(78px, 20vw, 90px);
+  height: clamp(78px, 20vw, 90px);
+}
+
+#ui.phone .dial {
+  width: clamp(132px, 35vw, 156px);
+  height: clamp(50px, 11vh, 62px);
+  margin-left: 0;
+  transform: translateX(-50%) !important;
+}
+
+#ui.phone .dial .gear {
+  top: 8px;
+  right: 9px;
+  font-size: 30px;
+}
+
+#ui.phone .dial .kmh {
+  top: 4px;
+  font-size: 32px;
+}
+
+#ui.phone .dial .unit {
+  top: 33px;
+  font-size: 10px;
+}
+
+#ui.phone .limit {
+  width: 50px;
+  height: 50px;
+  margin-left: -112px;
+  font-size: 17px;
+}
+
+#ui.phone .tr button {
+  width: 42px;
+  height: 40px;
+}
+
+#sets .mobile-steering-setting .chips button,
+#sets .mobile-ui-setting .chips button {
+  min-height: 42px;
+}
+
+#sets .mobile-steering-setting .chips,
+#sets .mobile-ui-setting .chips {
+  justify-content: flex-start;
+}
+
+#sets .mobile-steering-setting,
+#sets .mobile-ui-setting,
+#sets .mobile-camera-setting {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+#sets .mobile-steering-setting p,
+#sets .mobile-ui-setting p,
+#sets .mobile-camera-setting p {
+  grid-column: 1;
+}
+
+#sets .mobile-ui-setting .chips button {
+  min-height: 42px;
+}
+
+#sets .mobile-camera-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#sets .mobile-camera-controls input {
+  flex: 1;
+  min-width: 90px;
+  accent-color: #e9b44c;
+}
+
+#sets .mobile-camera-controls output {
+  min-width: 32px;
+  color: #e9b44c;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 380px) {
+  #ui.phone .tl .score {
+    font-size: 24px !important;
+  }
+
+  #ui.phone .mini {
+    left: 104px;
+  }
+}
